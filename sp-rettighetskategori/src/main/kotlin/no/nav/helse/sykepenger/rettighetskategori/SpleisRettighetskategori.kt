@@ -1,5 +1,6 @@
 package no.nav.helse.sykepenger.rettighetskategori
 
+import no.nav.sykepenger.libs.logging.loggError
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -39,6 +40,10 @@ internal data class SpleisRettighetskategori(
         when (yrkesaktivitetstype) {
             "ARBEIDSTAKER" -> Yrkesaktivitet.Arbeidstaker
             "SELVSTENDIG" -> Yrkesaktivitet.SelvstendigNæringsdrivende
-            else -> error("Rettighetskategori $id har yrkesaktivitetstypen $yrkesaktivitetstype, som ikke gir noen støttet hovedkategori")
+            else -> {
+                val melding = "Rettighetskategori $id har yrkesaktivitetstypen $yrkesaktivitetstype, som ikke gir noen støttet hovedkategori"
+                loggError(melding, "spleisRettighetskategori" to toString())
+                error(melding)
+            }
         }
 }
