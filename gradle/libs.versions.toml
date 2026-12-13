@@ -1,6 +1,6 @@
 [versions]
 flyway = "13.13.0"
-tbd-libs = "20261210.0930"
+tbd-libs = "20261213.0952"
 sykepengerGradlePlugins = "20261213.1315"
 ktor = "3.6.2"
 sp-libs = "20261213.1335"
