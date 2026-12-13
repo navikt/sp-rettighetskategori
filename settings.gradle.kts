@@ -1,4 +1,4 @@
-rootProject.name = "sp-rettighetskategori"
+rootProject.name = "sp-rettighetskategori-parent"
 include(
     "migreringer",
     "sp-rettighetskategori",
