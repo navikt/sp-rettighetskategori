@@ -19,7 +19,7 @@ Klarer ikke appen å avgjøre kategorien, svarer den ikke på behovet. Det skjer
 - **Sender** løsninger på rapiden, og `rettighetskategori_endret` etter en manuell vurdering.
 - **Svarer** på HTTP-kall:
   - Speil henter og endrer avgjørelser på vegne av saksbehandleren. Appen slår opp personen fra pseudo-id-en i Valkey og sjekker tilgangen til personen hos tilgangsmaskinen.
-  - [sp-forsikring](https://github.com/navikt/helse-sp-forsikring), sp-vilkarsproving og sp-sykepengegrunnlag henter avgjørelser med maskin-til-maskin-token.
+  - [sp-forsikring](https://github.com/navikt/sp-forsikring), sp-vilkarsproving og sp-sykepengegrunnlag henter avgjørelser med maskin-til-maskin-token.
 
 ## Bygg og test
 
