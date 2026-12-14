@@ -1,7 +1,7 @@
 [versions]
 flyway = "13.13.0"
 tbd-libs = "20261213.0952"
-sykepengerGradlePlugins = "20261213.1315"
+sykepengerGradlePlugins = "20261214.0829"
 ktor = "3.6.2"
 sp-libs = "20261213.1335"
 
@@ -22,7 +22,7 @@ ktor-server-content-negotiation = { module = "io.ktor:ktor-server-content-negoti
 ktor-server-status-pages = { module = "io.ktor:ktor-server-status-pages", version.ref = "ktor" }
 ktor-serialization-jackson3 = { module = "io.ktor:ktor-serialization-jackson3", version.ref = "ktor" }
 ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor" }
-mock-oauth2-server = "no.nav.security:mock-oauth2-server:7.0.2"
+mock-oauth2-server = "no.nav.security:mock-oauth2-server:8.0.0"
 tbd-libs-access-token-provider-texas = { module = "com.github.navikt.tbd-libs:access-token-provider-texas", version.ref = "tbd-libs" }
 tbd-libs-person-pseudo-id = { module = "com.github.navikt.tbd-libs:person-pseudo-id", version.ref = "tbd-libs" }
 tbd-libs-populasjonstilgangskontroll-provider-api = { module = "com.github.navikt.tbd-libs:populasjonstilgangskontroll-provider-api", version.ref = "tbd-libs" }
