@@ -5,7 +5,7 @@ Avgjør rettighetskategorien for et sykefraværstilfelle: om personen er arbeids
 ## Hva appen gjør
 
 - Svarer på behovet `Rettighetskategori` fra Spleis. Appen henter søknadene, avgjør kategorien og svarer med id-en og hovedkategorien. Gir nye søknader samme kategori som før, beholder avgjørelsen id-en sin.
-- Svarer på behovet `RettighetskategoriResultat` med hovedkategorien for en id.
+- Svarer på behovet `RettighetskategoriResultat` med hovedkategorien og tilleggskategoriene for en id.
 - Lar saksbehandleren se avgjørelsen i Speil. I dev kan saksbehandleren også legge til eller fjerne tilleggskategorien jordbruker. Det gir en ny avgjørelse, og appen forteller Spleis om endringen.
 - Lar andre tjenester slå opp en avgjørelse uten saksbehandler.
 - Lager avgjørelser for rettighetskategoriene Spleis satte før appen fantes, med data fra Spleis. Det skjer ved `person_avstemming` og når appen får spørsmål om en id den ikke kjenner.

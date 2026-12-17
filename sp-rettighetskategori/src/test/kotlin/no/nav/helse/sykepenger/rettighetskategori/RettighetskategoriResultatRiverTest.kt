@@ -3,12 +3,15 @@ package no.nav.helse.sykepenger.rettighetskategori
 import com.github.navikt.tbd_libs.rapids_and_rivers.test_support.TestRapid
 import org.intellij.lang.annotations.Language
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
 import org.junit.jupiter.params.provider.ValueSource
+import tools.jackson.databind.JsonNode
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
@@ -32,6 +35,30 @@ internal class RettighetskategoriResultatRiverTest {
 
         assertEquals("ARBEIDSTAKER", hovedkategoriFor(arbeidstaker))
         assertEquals("SELVSTENDIG_NÆRINGSDRIVENDE", hovedkategoriFor(selvstendig))
+    }
+
+    @Test
+    fun `gir tilleggskategoriene for en automatisk avgjort rettighetskategori`() {
+        val jordbruker =
+            avgjørRettighetskategori(
+                spedisjon.sendtSøknad(FØDSELSNUMMER, type = "sendt_søknad_selvstendig", arbeidssituasjon = "JORDBRUKER"),
+            )
+        val selvstendig = avgjørRettighetskategori(spedisjon.sendtSøknadSelvstendig(FØDSELSNUMMER))
+
+        assertEquals(listOf("JORDBRUKER"), tilleggskategorierFor(jordbruker))
+        assertEquals(emptyList<String>(), tilleggskategorierFor(selvstendig))
+    }
+
+    @Test
+    fun `gir tilleggskategoriene saksbehandler har vurdert`() {
+        val repository = RettighetskategoriRepository(TestDatabase.dataSource)
+        val automatisk = avgjørRettighetskategori(spedisjon.sendtSøknadSelvstendig(FØDSELSNUMMER))
+        val manuell =
+            checkNotNull(repository.finn(UUID.fromString(automatisk)))
+                .manueltVurdert(setOf(Tilleggskategori.JORDBRUKER), Instant.now())
+        repository.lagre(manuell)
+
+        assertEquals(listOf("JORDBRUKER"), tilleggskategorierFor(manuell.id.toString()))
     }
 
     @ParameterizedTest(name = "{0}")
@@ -91,7 +118,7 @@ internal class RettighetskategoriResultatRiverTest {
         assertEquals("SELVSTENDIG_NÆRINGSDRIVENDE", hovedkategoriFor(rettighetskategoriId.toString()))
         assertEquals(listOf(TestDatabase.Logginnslag(FØDSELSNUMMER, antallFraSpleis = 2, antallNye = 2)), TestDatabase.migreringslogg())
 
-        assertEquals("SELVSTENDIG_NÆRINGSDRIVENDE", hovedkategoriFor(rettighetskategoriId.toString()))
+        assertEquals(emptyList<String>(), tilleggskategorierFor(rettighetskategoriId.toString()))
         assertEquals(1, spleis.antallKall)
     }
 
@@ -142,7 +169,15 @@ internal class RettighetskategoriResultatRiverTest {
             .asString()
     }
 
-    private fun hovedkategoriFor(rettighetskategoriId: String): String {
+    private fun hovedkategoriFor(rettighetskategoriId: String): String = løsningFor(rettighetskategoriId).path("hovedkategori").asString()
+
+    private fun tilleggskategorierFor(rettighetskategoriId: String): List<String> {
+        val tilleggskategorier = løsningFor(rettighetskategoriId).path("tilleggskategorier")
+        assertTrue(tilleggskategorier.isArray) { "Løsningen mangler tilleggskategorier" }
+        return tilleggskategorier.values().map { it.asString() }
+    }
+
+    private fun løsningFor(rettighetskategoriId: String): JsonNode {
         val antallFør = rapid.inspektør.size
         rapid.sendTestMessage(rettighetskategoriResultatBehov(UUID.fromString(rettighetskategoriId)), FØDSELSNUMMER)
         assertEquals(antallFør + 1, rapid.inspektør.size)
@@ -151,8 +186,6 @@ internal class RettighetskategoriResultatRiverTest {
             .message(antallFør)
             .path("@løsning")
             .path("RettighetskategoriResultat")
-            .path("hovedkategori")
-            .asString()
     }
 
     internal data class HistoriskPerson(

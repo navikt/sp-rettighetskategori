@@ -44,19 +44,22 @@ internal class RettighetskategoriResultatRiver(
             loggInfo("Mottatt behov for $BEHOV", "rettighetskategoriId" to rettighetskategoriId)
             try {
                 val id = UUID.fromString(rettighetskategoriId)
-                val hovedkategori =
-                    repository.finn(id)?.konklusjon?.hovedkategori
+                val konklusjon =
+                    repository.finn(id)?.konklusjon
                         ?: backfill
                             .backfill(fødselsnummer)
                             .find { it.id == id }
                             ?.konklusjon
-                            ?.hovedkategori
                         ?: error("Fant ikke rettighetskategori med id $rettighetskategoriId, heller ikke i Spleis")
-                packet["@løsning"] = mapOf(BEHOV to mapOf("hovedkategori" to hovedkategori.name))
+                val hovedkategori = konklusjon.hovedkategori.name
+                val tilleggskategorier = konklusjon.tilleggskategorier.map { it.name }.sorted()
+                packet["@løsning"] =
+                    mapOf(BEHOV to mapOf("hovedkategori" to hovedkategori, "tilleggskategorier" to tilleggskategorier))
                 loggInfo(
                     "Publiserer løsning på $BEHOV",
                     "rettighetskategoriId" to rettighetskategoriId,
-                    "hovedkategori" to hovedkategori.name,
+                    "hovedkategori" to hovedkategori,
+                    "tilleggskategorier" to tilleggskategorier.joinToString(),
                 )
                 context.publish(packet.toJson())
             } catch (ex: Exception) {
